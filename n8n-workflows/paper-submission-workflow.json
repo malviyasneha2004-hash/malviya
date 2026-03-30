@@ -1,0 +1,53 @@
+{
+  "name": "Conference - Paper Submission Pipeline",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "paper-submitted",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-1",
+      "name": "Paper Submitted Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [200, 300]
+    },
+    {
+      "parameters": {
+        "fromEmail": "conference@system.com",
+        "toEmail": "={{ $json.authorEmail }}",
+        "subject": "=Paper Submission Confirmed — {{ $json.paperId }}",
+        "emailType": "html",
+        "message": "=<div style='font-family:Arial;max-width:600px;margin:0 auto'><div style='background:#1565C0;padding:30px;border-radius:8px 8px 0 0;color:white;text-align:center'><h1 style='margin:0;font-size:24px'>🎓 Paper Received!</h1></div><div style='background:white;padding:30px;border-radius:0 0 8px 8px;border:1px solid #E3F2FD'><p>Dear <strong>{{ $json.authorName }}</strong>,</p><p>Your paper has been successfully submitted to the conference!</p><table style='width:100%;border-collapse:collapse'><tr><td style='padding:8px;background:#F5F7FA;font-weight:bold'>Paper ID</td><td style='padding:8px'>{{ $json.paperId }}</td></tr><tr><td style='padding:8px;font-weight:bold'>Track</td><td style='padding:8px'>{{ $json.track }}</td></tr><tr><td style='padding:8px;background:#F5F7FA;font-weight:bold'>AI Topics</td><td style='padding:8px'>{{ $json.aiTopics }}</td></tr></table><p style='margin-top:20px;color:#546E7A;font-size:13px'>Our AI system has analyzed your abstract and extracted relevant topics. Reviewers will be assigned automatically.</p><div style='text-align:center;margin-top:20px'><a href='http://localhost:3000' style='background:#1565C0;color:white;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:bold'>View Dashboard</a></div></div></div>"
+      },
+      "id": "email-author",
+      "name": "Email Author Confirmation",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2,
+      "position": [500, 200]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"received\": true }"
+      },
+      "id": "respond-1",
+      "name": "Respond OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [500, 400]
+    }
+  ],
+  "connections": {
+    "Paper Submitted Webhook": {
+      "main": [[
+        { "node": "Email Author Confirmation", "type": "main", "index": 0 },
+        { "node": "Respond OK", "type": "main", "index": 0 }
+      ]]
+    }
+  },
+  "active": true,
+  "settings": { "executionOrder": "v1" }
+}
